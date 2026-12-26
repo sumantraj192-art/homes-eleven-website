@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-ssr
+.env
+.env.*
+!.env.example
+server/uploads/*
+!server/uploads/.gitkeep
+server/data/enquiries.json
+server/data/*.tmp
+*.local
+*.log
+.DS_Store
+
