@@ -1,5 +1,6 @@
 import 'dotenv/config';
-import { generateId, readCollection, writeCollection } from '../config/localDb.js';
+import { connectDB, disconnectDB } from '../config/db.js';
+import { Property } from '../models/Property.js';
 import { PROJECTS } from '../../client/src/data/properties.js';
 
 function mapLocationEnum(project) {
@@ -24,7 +25,7 @@ function extractReraId(facts = []) {
   return match?.value || '';
 }
 
-function mapProjectToDocument(project, existingId = null) {
+function mapProjectToDocument(project) {
   const images = [];
   if (project.coverImage) {
     images.push({
@@ -45,9 +46,7 @@ function mapProjectToDocument(project, existingId = null) {
     });
   }
 
-  const now = new Date().toISOString();
   return {
-    _id: existingId || generateId(),
     title: project.name,
     slug: project.slug.toLowerCase(),
     category: project.category,
@@ -71,53 +70,44 @@ function mapProjectToDocument(project, existingId = null) {
     permissibleUses: Array.isArray(project.permissibleUses)
       ? project.permissibleUses
       : [],
-    createdAt: now,
-    updatedAt: now,
   };
 }
 
-export async function seedProperties({ onlyIfEmpty = false } = {}) {
-  const existing = await readCollection('properties');
-  if (onlyIfEmpty && existing.length > 0) {
-    return { created: 0, updated: 0, total: existing.length };
-  }
+async function seedProperties() {
+  await connectDB();
 
   let created = 0;
   let updated = 0;
-  const next = [...existing];
 
   for (const project of PROJECTS) {
-    const slug = project.slug.toLowerCase();
-    const index = next.findIndex((item) => item.slug === slug);
+    const doc = mapProjectToDocument(project);
+    const existing = await Property.findOne({ slug: doc.slug }).select('_id');
 
-    if (index === -1) {
-      next.push(mapProjectToDocument(project));
-      created += 1;
-      console.log(`[seedProperties] Created: ${project.name} (${slug})`);
-    } else {
-      const prev = next[index];
-      next[index] = {
-        ...mapProjectToDocument(project, prev._id),
-        createdAt: prev.createdAt || new Date().toISOString(),
-      };
+    await Property.findOneAndUpdate(
+      { slug: doc.slug },
+      { $set: doc },
+      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+    );
+
+    if (existing) {
       updated += 1;
-      console.log(`[seedProperties] Updated: ${project.name} (${slug})`);
+      console.log(`[seedProperties] Updated: ${doc.title} (${doc.slug})`);
+    } else {
+      created += 1;
+      console.log(`[seedProperties] Created: ${doc.title} (${doc.slug})`);
     }
   }
 
-  await writeCollection('properties', next);
   console.log(
-    `[seedProperties] Done — ${created} created, ${updated} updated (${next.length} total).`
+    `[seedProperties] Done — ${created} created, ${updated} updated (${PROJECTS.length} total).`
   );
-  return { created, updated, total: next.length };
 }
 
-// Allow running directly via `npm run seed:properties`
-const isDirectRun =
-  process.argv[1] && process.argv[1].endsWith('seedProperties.js');
-if (isDirectRun) {
-  seedProperties().catch((error) => {
+seedProperties()
+  .catch((error) => {
     console.error('[seedProperties] Failed:', error.message);
-    process.exit(1);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await disconnectDB();
   });
-}

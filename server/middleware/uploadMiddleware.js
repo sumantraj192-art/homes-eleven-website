@@ -1,17 +1,5 @@
-import crypto from 'node:crypto';
-import fs from 'node:fs';
-import fsPromises from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import multer from 'multer';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-export const UPLOADS_DIR = path.resolve(__dirname, '../uploads');
-
-// Ensure local uploads directory exists at startup
-fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+import { cloudinary } from '../config/cloudinary.js';
 
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
@@ -19,26 +7,10 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/webp',
 ]);
 
-const EXT_BY_MIME = {
-  'image/jpeg': '.jpg',
-  'image/png': '.png',
-  'image/webp': '.webp',
-};
-
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 const MAX_FILES_PER_REQUEST = 10;
 
-const storage = multer.diskStorage({
-  destination(req, file, cb) {
-    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-    cb(null, UPLOADS_DIR);
-  },
-  filename(req, file, cb) {
-    const ext = EXT_BY_MIME[file.mimetype] || path.extname(file.originalname).toLowerCase() || '.jpg';
-    const unique = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
-    cb(null, unique);
-  },
-});
+const storage = multer.memoryStorage();
 
 function fileFilter(req, file, cb) {
   if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
@@ -60,22 +32,38 @@ export const uploadImagesMiddleware = multer({
   },
 }).array('images', MAX_FILES_PER_REQUEST);
 
-export async function deleteLocalUpload(publicId) {
+export function uploadBufferToCloudinary(buffer, folder = 'homes-eleven/properties') {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder,
+        resource_type: 'image',
+        transformation: [{ quality: 'auto', fetch_format: 'auto' }],
+      },
+      (error, result) => {
+        if (error) return reject(error);
+        return resolve({
+          url: result.secure_url,
+          publicId: result.public_id,
+        });
+      }
+    );
+
+    stream.end(buffer);
+  });
+}
+
+export async function deleteFromCloudinary(publicId) {
   if (!publicId) return;
-  const safeName = path.basename(String(publicId));
-  if (!safeName || safeName === '.' || safeName === '..') return;
-  const target = path.join(UPLOADS_DIR, safeName);
   try {
-    await fsPromises.unlink(target);
+    await cloudinary.uploader.destroy(publicId, { resource_type: 'image' });
   } catch (error) {
-    if (error.code !== 'ENOENT') {
-      console.error(`[uploads] Failed to delete ${safeName}:`, error.message);
-    }
+    console.error(`[cloudinary] Failed to delete ${publicId}:`, error.message);
   }
 }
 
-export async function deleteManyLocalUploads(publicIds = []) {
+export async function deleteManyFromCloudinary(publicIds = []) {
   const uniqueIds = [...new Set(publicIds.filter(Boolean))];
   if (uniqueIds.length === 0) return;
-  await Promise.allSettled(uniqueIds.map((id) => deleteLocalUpload(id)));
+  await Promise.allSettled(uniqueIds.map((id) => deleteFromCloudinary(id)));
 }

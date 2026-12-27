@@ -1,4 +1,6 @@
+import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { Admin } from '../models/Admin.js';
 import { AUTH_COOKIE_NAME, getJwtSecret } from '../middleware/authMiddleware.js';
 
 function getCookieOptions() {
@@ -12,14 +14,6 @@ function getCookieOptions() {
   };
 }
 
-function getConfiguredAdmin() {
-  const email = (process.env.ADMIN_EMAIL || 'Homeseleven07@gmail.com')
-    .trim()
-    .toLowerCase();
-  const password = process.env.ADMIN_PASSWORD || 'HomesEleven@123';
-  return { email, password };
-}
-
 export async function login(req, res, next) {
   try {
     const email = String(req.body?.email || '').trim().toLowerCase();
@@ -29,13 +23,18 @@ export async function login(req, res, next) {
       return res.status(400).json({ error: 'Email and password are required.' });
     }
 
-    const configured = getConfiguredAdmin();
-    if (email !== configured.email || password !== configured.password) {
+    const admin = await Admin.findOne({ email }).select('+passwordHash');
+    if (!admin) {
+      return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+
+    const isMatch = await bcrypt.compare(password, admin.passwordHash);
+    if (!isMatch) {
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
     const token = jwt.sign(
-      { sub: 'admin-local', email: configured.email, role: 'superadmin' },
+      { sub: admin._id.toString(), role: admin.role },
       getJwtSecret(),
       { expiresIn: '1d' }
     );
@@ -44,9 +43,9 @@ export async function login(req, res, next) {
 
     return res.status(200).json({
       admin: {
-        id: 'admin-local',
-        email: configured.email,
-        role: 'superadmin',
+        id: admin._id,
+        email: admin.email,
+        role: admin.role,
       },
     });
   } catch (error) {

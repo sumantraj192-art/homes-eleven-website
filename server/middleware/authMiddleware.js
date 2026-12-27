@@ -1,12 +1,17 @@
 import jwt from 'jsonwebtoken';
+import { Admin } from '../models/Admin.js';
 
 export const AUTH_COOKIE_NAME = 'he_token';
 
 export function getJwtSecret() {
-  return process.env.JWT_SECRET || 'homes-eleven-local-dev-secret-change-in-prod';
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is not configured.');
+  }
+  return secret;
 }
 
-export function protect(req, res, next) {
+export async function protect(req, res, next) {
   try {
     let token = req.cookies?.[AUTH_COOKIE_NAME];
 
@@ -19,12 +24,13 @@ export function protect(req, res, next) {
     }
 
     const decoded = jwt.verify(token, getJwtSecret());
-    req.admin = {
-      _id: decoded.sub,
-      email: decoded.email,
-      role: decoded.role || 'superadmin',
-    };
+    const admin = await Admin.findById(decoded.sub).select('-passwordHash');
 
+    if (!admin) {
+      return res.status(401).json({ error: 'Admin account no longer exists.' });
+    }
+
+    req.admin = admin;
     return next();
   } catch (error) {
     if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {

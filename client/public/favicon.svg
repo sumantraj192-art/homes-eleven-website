@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Homes Eleven">
+  <rect width="64" height="64" fill="#102a43"/>
+  <rect x="6" y="6" width="52" height="52" fill="none" stroke="#c49b58" stroke-width="3"/>
+  <text x="27" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="#ffffff">H</text>
+  <text x="46" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="14" fill="#c49b58">11</text>
+</svg>
