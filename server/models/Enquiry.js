@@ -64,6 +64,12 @@ const enquirySchema = new mongoose.Schema(
       ref: 'Property',
       default: null,
     },
+    notes: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 1000,
+    },
     status: {
       type: String,
       enum: {

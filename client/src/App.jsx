@@ -19,6 +19,7 @@ import { ProjectsPage } from './pages/ProjectsPage.jsx';
 import { ProjectDetailPage } from './pages/ProjectDetailPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage.jsx';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage.jsx';
 import { AdminPropertiesPage } from './pages/admin/AdminPropertiesPage.jsx';
 import { AdminEnquiriesPage } from './pages/admin/AdminEnquiriesPage.jsx';
 
@@ -42,8 +43,16 @@ export default function App() {
     return (
       <AuthProvider>
         <Routes location={location}>
-          <Route path="/admin" element={<Navigate to="/admin/properties" replace />} />
+          <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route
+            path="/admin/dashboard"
+            element={
+              <ProtectedRoute>
+                <AdminDashboardPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/admin/properties"
             element={
@@ -60,7 +69,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="/admin/*" element={<Navigate to="/admin/properties" replace />} />
+          <Route path="/admin/*" element={<Navigate to="/admin/dashboard" replace />} />
         </Routes>
       </AuthProvider>
     );

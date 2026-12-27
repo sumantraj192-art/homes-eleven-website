@@ -7,7 +7,7 @@ export function AdminLoginPage() {
   const { admin, loading, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = location.state?.from?.pathname || '/admin/properties';
+  const redirectTo = location.state?.from?.pathname || '/admin/dashboard';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

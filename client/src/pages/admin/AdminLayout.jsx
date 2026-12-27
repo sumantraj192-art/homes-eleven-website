@@ -1,7 +1,13 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 
-export function AdminLayout({ title, subtitle, children, actions = null }) {
+export function AdminLayout({
+  title,
+  subtitle,
+  children,
+  actions = null,
+  newLeadsCount = 0,
+}) {
   const { admin, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -15,7 +21,7 @@ export function AdminLayout({ title, subtitle, children, actions = null }) {
       <header className="admin-header">
         <div className="container admin-header-inner">
           <div className="admin-header-left">
-            <Link className="brand brand-footer" to="/admin/properties">
+            <Link className="brand brand-footer" to="/admin/dashboard">
               <span className="brand-mark">
                 H<span>11</span>
               </span>
@@ -25,6 +31,12 @@ export function AdminLayout({ title, subtitle, children, actions = null }) {
               </span>
             </Link>
             <nav className="admin-nav" aria-label="Admin navigation">
+              <NavLink
+                to="/admin/dashboard"
+                className={({ isActive }) => (isActive ? 'is-active' : '')}
+              >
+                Dashboard
+              </NavLink>
               <NavLink
                 to="/admin/properties"
                 className={({ isActive }) => (isActive ? 'is-active' : '')}
@@ -36,6 +48,9 @@ export function AdminLayout({ title, subtitle, children, actions = null }) {
                 className={({ isActive }) => (isActive ? 'is-active' : '')}
               >
                 Enquiries
+                {newLeadsCount > 0 ? (
+                  <span className="admin-nav-badge">{newLeadsCount}</span>
+                ) : null}
               </NavLink>
             </nav>
           </div>

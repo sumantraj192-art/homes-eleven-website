@@ -89,17 +89,29 @@ export async function getEnquiries(req, res, next) {
 export async function updateEnquiry(req, res, next) {
   try {
     const { id } = req.params;
-    const status = String(req.body?.status || '').trim();
+    const updates = {};
 
-    if (!ENQUIRY_STATUSES.includes(status)) {
-      return res.status(400).json({
-        error: `Invalid status. Allowed values: ${ENQUIRY_STATUSES.join(', ')}.`,
-      });
+    if (req.body?.status !== undefined) {
+      const status = String(req.body.status).trim();
+      if (!ENQUIRY_STATUSES.includes(status)) {
+        return res.status(400).json({
+          error: `Invalid status. Allowed values: ${ENQUIRY_STATUSES.join(', ')}.`,
+        });
+      }
+      updates.status = status;
+    }
+
+    if (req.body?.notes !== undefined) {
+      updates.notes = String(req.body.notes).trim().slice(0, 1000);
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ error: 'No valid fields provided to update.' });
     }
 
     const enquiry = await Enquiry.findByIdAndUpdate(
       id,
-      { $set: { status } },
+      { $set: updates },
       { new: true, runValidators: true }
     );
 

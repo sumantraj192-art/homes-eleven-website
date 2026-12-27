@@ -126,9 +126,43 @@ export async function getAdminProperties(req, res, next) {
   }
 }
 
+const ALLOWED_PROPERTY_FIELDS = [
+  'title',
+  'slug',
+  'category',
+  'location',
+  'sectorOrArea',
+  'size',
+  'price',
+  'priceLabel',
+  'status',
+  'isFeatured',
+  'summary',
+  'highlights',
+  'images',
+  'googleMapUrl',
+  'googleMapEmbedUrl',
+  'reraId',
+  'keyFacts',
+  'allotmentDetails',
+  'farPotential',
+  'pricingPlans',
+  'permissibleUses',
+];
+
+function pickAllowedPropertyFields(body = {}) {
+  const clean = {};
+  for (const field of ALLOWED_PROPERTY_FIELDS) {
+    if (body[field] !== undefined) {
+      clean[field] = body[field];
+    }
+  }
+  return clean;
+}
+
 export async function createProperty(req, res, next) {
   try {
-    const body = { ...req.body };
+    const body = pickAllowedPropertyFields(req.body);
     if (!body.slug && body.title) {
       body.slug = createSlug(body.title);
     }
@@ -149,7 +183,7 @@ export async function updateProperty(req, res, next) {
       return res.status(404).json({ error: 'Property not found.' });
     }
 
-    const updates = { ...req.body };
+    const updates = pickAllowedPropertyFields(req.body);
     if (updates.slug) {
       updates.slug = createSlug(updates.slug);
     }

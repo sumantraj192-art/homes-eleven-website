@@ -201,6 +201,11 @@ export function deleteAdminImage(publicId) {
   });
 }
 
+// --- Admin Dashboard Stats ---
+export function fetchAdminStats() {
+  return request('/api/admin/stats');
+}
+
 // --- Admin Enquiries ---
 export function fetchAdminEnquiries(params = {}) {
   const query = new URLSearchParams();
@@ -213,10 +218,11 @@ export function fetchAdminEnquiries(params = {}) {
   return request(`/api/admin/enquiries${suffix}`);
 }
 
-export function updateAdminEnquiry(id, status) {
+export function updateAdminEnquiry(id, updates) {
+  const body = typeof updates === 'string' ? { status: updates } : updates;
   return request(`/api/admin/enquiries/${encodeURIComponent(id)}`, {
     method: 'PATCH',
-    body: JSON.stringify({ status }),
+    body: JSON.stringify(body),
   });
 }
 

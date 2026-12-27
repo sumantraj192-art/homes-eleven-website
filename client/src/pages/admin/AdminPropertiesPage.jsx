@@ -5,6 +5,7 @@ import {
   createAdminProperty,
   deleteAdminProperty,
   fetchAdminProperties,
+  fetchAdminStats,
   updateAdminProperty,
   uploadAdminImages,
 } from '../../services/api.js';
@@ -78,10 +79,12 @@ function parseOptionalJson(raw, fieldName) {
 
 export function AdminPropertiesPage() {
   const [items, setItems] = useState([]);
+  const [newLeadsCount, setNewLeadsCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
   const [search, setSearch] = useState('');
 
   const [showForm, setShowForm] = useState(false);
@@ -90,23 +93,32 @@ export function AdminPropertiesPage() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [formError, setFormError] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadProperties = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const data = await fetchAdminProperties({
-        status: statusFilter || undefined,
-        search: search.trim() || undefined,
-        limit: 50,
-      });
+      const [data, stats] = await Promise.all([
+        fetchAdminProperties({
+          status: statusFilter || undefined,
+          category: categoryFilter || undefined,
+          search: search.trim() || undefined,
+          limit: 50,
+        }),
+        fetchAdminStats().catch(() => null),
+      ]);
       setItems(data.items || []);
+      if (stats?.enquiries?.newCount !== undefined) {
+        setNewLeadsCount(stats.enquiries.newCount);
+      }
     } catch (err) {
       setError(err.message || 'Failed to load properties.');
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, search]);
+  }, [statusFilter, categoryFilter, search]);
 
   useEffect(() => {
     document.title = 'Manage Properties | Homes Eleven Admin';
@@ -118,6 +130,7 @@ export function AdminPropertiesPage() {
     setForm(EMPTY_FORM);
     setFormError('');
     setShowForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openEditForm = (doc) => {
@@ -188,6 +201,16 @@ export function AdminPropertiesPage() {
       setUploading(false);
       event.target.value = '';
     }
+  };
+
+  const moveImage = (index, direction) => {
+    setForm((prev) => {
+      const next = [...prev.images];
+      const target = index + direction;
+      if (target < 0 || target >= next.length) return prev;
+      [next[index], next[target]] = [next[target], next[index]];
+      return { ...prev, images: next };
+    });
   };
 
   const removeImageFromForm = (index) => {
@@ -273,26 +296,44 @@ export function AdminPropertiesPage() {
     }
   };
 
-  const handleDelete = async (doc) => {
-    const confirmed = window.confirm(
-      `Delete "${doc.title}" permanently? Uploaded images will also be removed from Cloudinary.`
-    );
-    if (!confirmed) return;
-
+  const handleToggleFeatured = async (doc) => {
+    const nextFeatured = !doc.isFeatured;
     setFeedback('');
     try {
-      await deleteAdminProperty(doc._id);
-      setFeedback(`Deleted "${doc.title}".`);
+      await updateAdminProperty(doc._id, { isFeatured: nextFeatured });
+      setFeedback(
+        `${nextFeatured ? 'Added' : 'Removed'} "${doc.title}" ${
+          nextFeatured ? 'to' : 'from'
+        } Featured Projects.`
+      );
+      await loadProperties();
+    } catch (err) {
+      setError(err.message || 'Could not update featured state.');
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setFeedback('');
+    setError('');
+    try {
+      await deleteAdminProperty(deleteTarget._id);
+      setFeedback(`Deleted "${deleteTarget.title}".`);
+      setDeleteTarget(null);
       await loadProperties();
     } catch (err) {
       setError(err.message || 'Could not delete property.');
+    } finally {
+      setDeleting(false);
     }
   };
 
   return (
     <AdminLayout
       title="Properties"
-      subtitle="Add, edit, upload images, mark properties as Sold, or remove listings."
+      subtitle="Add, edit, upload & reorder Cloudinary photos, feature on Home, or mark listings Sold."
+      newLeadsCount={newLeadsCount}
       actions={
         <button type="button" className="btn btn-gold" onClick={openAddForm}>
           + Add Property
@@ -300,14 +341,58 @@ export function AdminPropertiesPage() {
       }
     >
       {feedback ? (
-        <div className="form-status form-status-success" role="status" style={{ marginBottom: 18 }}>
+        <div
+          className="form-status form-status-success"
+          role="status"
+          style={{ marginBottom: 18 }}
+        >
           {feedback}
         </div>
       ) : null}
 
       {error ? (
-        <div className="form-status form-status-error" role="alert" style={{ marginBottom: 18 }}>
+        <div
+          className="form-status form-status-error"
+          role="alert"
+          style={{ marginBottom: 18 }}
+        >
           {error}
+        </div>
+      ) : null}
+
+      {deleteTarget ? (
+        <div
+          className="admin-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-prop-title"
+        >
+          <div className="admin-modal">
+            <h2 id="delete-prop-title">Delete Property?</h2>
+            <p>
+              Are you sure you want to permanently delete{' '}
+              <strong>{deleteTarget.title}</strong>? All uploaded images will also
+              be removed from Cloudinary.
+            </p>
+            <div className="admin-modal-actions">
+              <button
+                type="button"
+                className="admin-btn-sm"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="admin-btn-danger-solid"
+                onClick={confirmDelete}
+                disabled={deleting}
+              >
+                {deleting ? 'Deleting...' : 'Delete Permanently'}
+              </button>
+            </div>
+          </div>
         </div>
       ) : null}
 
@@ -524,6 +609,7 @@ export function AdminPropertiesPage() {
                   type="button"
                   className="admin-btn-sm"
                   onClick={addFactRow}
+                  style={{ justifySelf: 'start' }}
                 >
                   + Add Fact Row
                 </button>
@@ -532,7 +618,7 @@ export function AdminPropertiesPage() {
 
             <div className="admin-field span-2">
               <label htmlFor="p-images">
-                Images (JPEG / PNG / WebP, max 5 MB each — Cloudinary)
+                Images (JPEG / PNG / WebP, max 5 MB each — first image is the cover photo)
               </label>
               <input
                 id="p-images"
@@ -550,13 +636,37 @@ export function AdminPropertiesPage() {
                   {form.images.map((img, idx) => (
                     <div className="admin-image-tile" key={`${img.url}-${idx}`}>
                       <img src={img.url} alt={img.alt || 'Property'} />
-                      <button
-                        type="button"
-                        onClick={() => removeImageFromForm(idx)}
-                        aria-label="Remove image"
-                      >
-                        ✕
-                      </button>
+                      {idx === 0 ? (
+                        <span className="admin-cover-badge">Cover</span>
+                      ) : null}
+                      <div className="admin-image-controls">
+                        <button
+                          type="button"
+                          onClick={() => moveImage(idx, -1)}
+                          disabled={idx === 0}
+                          aria-label="Move image left"
+                          title="Move left"
+                        >
+                          ←
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveImage(idx, 1)}
+                          disabled={idx === form.images.length - 1}
+                          aria-label="Move image right"
+                          title="Move right"
+                        >
+                          →
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeImageFromForm(idx)}
+                          aria-label="Remove image"
+                          title="Remove"
+                        >
+                          ✕
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -598,7 +708,10 @@ export function AdminPropertiesPage() {
             </div>
 
             {formError ? (
-              <div className="admin-field span-2 form-status form-status-error" role="alert">
+              <div
+                className="admin-field span-2 form-status form-status-error"
+                role="alert"
+              >
                 {formError}
               </div>
             ) : null}
@@ -631,6 +744,18 @@ export function AdminPropertiesPage() {
           onChange={(e) => setSearch(e.target.value)}
         />
         <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          aria-label="Filter by category"
+        >
+          <option value="">All Categories</option>
+          {CATEGORY_TITLES.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filter by status"
@@ -649,13 +774,13 @@ export function AdminPropertiesPage() {
           Loading properties...
         </div>
       ) : items.length === 0 ? (
-        <div className="api-state-box">No properties found.</div>
+        <div className="api-state-box">No properties match your filters.</div>
       ) : (
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead>
               <tr>
-                <th>Title</th>
+                <th>Property</th>
                 <th>Category</th>
                 <th>Location</th>
                 <th>Price / Rent</th>
@@ -664,54 +789,88 @@ export function AdminPropertiesPage() {
               </tr>
             </thead>
             <tbody>
-              {items.map((doc) => (
-                <tr key={doc._id}>
-                  <td>
-                    <strong>{doc.title}</strong>
-                    <div className="admin-subtext">
-                      /{doc.slug}
-                      {doc.isFeatured ? ' · Featured' : ''}
-                    </div>
-                  </td>
-                  <td>{doc.category}</td>
-                  <td>{doc.location}</td>
-                  <td>{doc.priceLabel || '—'}</td>
-                  <td>
-                    <span
-                      className={`status-badge status-${String(
-                        doc.status || 'available'
-                      ).toLowerCase()}`}
-                    >
-                      {doc.status}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="admin-row-actions">
-                      <button
-                        type="button"
-                        className="admin-btn-sm"
-                        onClick={() => handleToggleSold(doc)}
+              {items.map((doc) => {
+                const thumb = doc.images?.[0]?.url || '';
+                return (
+                  <tr key={doc._id}>
+                    <td>
+                      <div className="admin-prop-cell">
+                        {thumb ? (
+                          <img src={thumb} alt="" className="admin-prop-thumb" />
+                        ) : (
+                          <div className="admin-prop-thumb is-empty">H11</div>
+                        )}
+                        <div>
+                          <strong>{doc.title}</strong>
+                          <div className="admin-subtext">
+                            /{doc.slug}
+                            {doc.status !== 'Draft' ? (
+                              <>
+                                {' '}·{' '}
+                                <a
+                                  href={`/projects/${doc.slug}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="admin-inline-link"
+                                >
+                                  View ↗
+                                </a>
+                              </>
+                            ) : null}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{doc.category}</td>
+                    <td>{doc.location}</td>
+                    <td>{doc.priceLabel || '—'}</td>
+                    <td>
+                      <span
+                        className={`status-badge status-${String(
+                          doc.status || 'available'
+                        ).toLowerCase()}`}
                       >
-                        {doc.status === 'Sold' ? 'Mark Available' : 'Mark Sold'}
-                      </button>
-                      <button
-                        type="button"
-                        className="admin-btn-sm"
-                        onClick={() => openEditForm(doc)}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="admin-btn-danger-sm"
-                        onClick={() => handleDelete(doc)}
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                        {doc.status}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="admin-row-actions">
+                        <button
+                          type="button"
+                          className={`admin-btn-sm ${
+                            doc.isFeatured ? 'is-featured-btn' : ''
+                          }`.trim()}
+                          onClick={() => handleToggleFeatured(doc)}
+                          title="Toggle Featured on Home"
+                        >
+                          {doc.isFeatured ? '★ Featured' : '☆ Feature'}
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-btn-sm"
+                          onClick={() => handleToggleSold(doc)}
+                        >
+                          {doc.status === 'Sold' ? 'Mark Available' : 'Mark Sold'}
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-btn-sm"
+                          onClick={() => openEditForm(doc)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-btn-danger-sm"
+                          onClick={() => setDeleteTarget(doc)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

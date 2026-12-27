@@ -13,11 +13,15 @@ import {
   getEnquiries,
   updateEnquiry,
 } from '../controllers/enquiryController.js';
+import { getAdminStats } from '../controllers/adminStatsController.js';
 
 const router = Router();
 
 // Every admin endpoint requires a valid authenticated admin session
 router.use(protect);
+
+// Dashboard overview stats
+router.get('/stats', getAdminStats);
 
 // Uploads
 router.post('/uploads', uploadImagesMiddleware, uploadImages);
