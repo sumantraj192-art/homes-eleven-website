@@ -116,9 +116,22 @@ export const PROPERTY_CATEGORIES = [
 
 export const ENQUIRY_INTEREST_OPTIONS = [
   ...PROPERTY_CATEGORIES.map((category) => category.title),
+  'Construction & Interiors',
   'Property Selling Assistance',
   'Investment Consultancy',
 ];
+
+export const CONSTRUCTION_SERVICE_CARD = {
+  id: 'construction-interiors',
+  label: 'SERVICES',
+  title: 'Construction & Interiors',
+  description:
+    'End-to-end residential and commercial construction, turnkey interiors, renovation, and architectural execution.',
+  image: '/categories/construction-interiors.jpg',
+  artClass: 'art-institutional',
+  spanClass: 'card-full',
+  to: '/#contact',
+};
 
 export const LOCATIONS = [
   {

@@ -483,6 +483,10 @@ textarea:focus-visible,
   grid-column: span 2;
 }
 
+.card-full {
+  grid-column: 1 / -1;
+}
+
 .property-card-link {
   display: block;
   height: 100%;
@@ -496,13 +500,18 @@ textarea:focus-visible,
 }
 
 .card-large .property-art,
-.card-wide .property-card-link {
-  display: block;
-  height: 100%;
+.card-wide .property-art,
+.card-full .property-art {
+  height: 235px;
 }
 
-.property-art {
-  height: 235px;
+.card-full .property-info {
+  min-height: 120px;
+  align-items: center;
+}
+
+.card-full .property-info p {
+  max-width: 680px;
 }
 
 .property-art-zoom {
@@ -1863,9 +1872,9 @@ textarea:focus-visible,
     grid-column: span 2;
   }
 
-  /* Prevent orphaned card 8 on 2-column tablet grid */
-  .property-grid > :nth-child(8) {
-    grid-column: span 2;
+  /* 9-card grid on 2-column tablet: card 1 spans 2, cards 2–9 form 4 clean pairs */
+  .card-full {
+    grid-column: auto;
   }
 
   .location-layout {
@@ -2080,7 +2089,7 @@ textarea:focus-visible,
 
   .card-large,
   .card-wide,
-  .property-grid > :nth-child(8) {
+  .card-full {
     grid-column: auto;
   }
 

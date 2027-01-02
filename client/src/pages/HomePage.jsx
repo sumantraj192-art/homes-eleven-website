@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
+  CONSTRUCTION_SERVICE_CARD,
   LOCATIONS,
   PROPERTY_CATEGORIES,
   SERVICES,
@@ -299,6 +300,68 @@ export function HomePage() {
                 </motion.article>
               </FadeUp>
             ))}
+
+            <FadeUp
+              className={CONSTRUCTION_SERVICE_CARD.spanClass}
+              delay={0.25}
+              distance={18}
+            >
+              <motion.article
+                className="property-card"
+                data-cursor="zoom"
+                data-cursor-label="ENQUIRE"
+                initial="rest"
+                whileHover="hover"
+                variants={{
+                  rest: { y: 0 },
+                  hover: { y: -4 },
+                }}
+                transition={SPRING_HOVER}
+              >
+                <Link
+                  to={CONSTRUCTION_SERVICE_CARD.to}
+                  className="property-card-link"
+                  data-cursor="zoom"
+                  data-cursor-label="ENQUIRE"
+                  aria-label="Request a quote for Construction and Interiors"
+                >
+                  <div className="property-art">
+                    <motion.img
+                      src={CONSTRUCTION_SERVICE_CARD.image}
+                      alt={CONSTRUCTION_SERVICE_CARD.title}
+                      className="property-art-img"
+                      loading="lazy"
+                      variants={{
+                        rest: { scale: 1 },
+                        hover: { scale: 1.05 },
+                      }}
+                      transition={{ duration: 0.45, ease: REVEAL_EASE }}
+                    />
+                    <span className="property-art-overlay" aria-hidden="true" />
+                    <span className="art-label">
+                      {CONSTRUCTION_SERVICE_CARD.label}
+                    </span>
+                    <span className="art-click-hint">
+                      Click here <span>→</span>
+                    </span>
+                  </div>
+                  <div className="property-info">
+                    <div>
+                      <h3>{CONSTRUCTION_SERVICE_CARD.title}</h3>
+                      <p>{CONSTRUCTION_SERVICE_CARD.description}</p>
+                    </div>
+                    <motion.span
+                      className="round-arrow"
+                      aria-hidden="true"
+                      whileHover={{ scale: 1.08 }}
+                      transition={SPRING_HOVER}
+                    >
+                      ↗
+                    </motion.span>
+                  </div>
+                </Link>
+              </motion.article>
+            </FadeUp>
           </div>
 
           <p className="fine-print">
