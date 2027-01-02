@@ -511,6 +511,25 @@ textarea:focus-visible,
   will-change: transform;
 }
 
+.property-art-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  will-change: transform;
+}
+
+.property-art-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(16, 42, 67, 0.56) 0%, rgba(16, 42, 67, 0.14) 42%, rgba(11, 34, 59, 0.58) 100%);
+}
+
 .property-art-zoom:before,
 .property-art-zoom:after {
   content: "";
@@ -579,7 +598,9 @@ textarea:focus-visible,
   top: 19px;
   color: white;
   font-size: 9px;
+  font-weight: 700;
   letter-spacing: 0.18em;
+  text-shadow: 0 1px 6px rgba(11, 34, 59, 0.55);
 }
 
 .art-click-hint {

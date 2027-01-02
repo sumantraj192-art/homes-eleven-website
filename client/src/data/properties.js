@@ -32,6 +32,7 @@ export const PROPERTY_CATEGORIES = [
     description:
       'Residential and other authority-allotted plots in Noida, Greater Noida and Yamuna Expressway.',
     artClass: 'art-authority',
+    image: '/categories/authority-plots.jpg',
     spanClass: 'card-large',
   },
   {
@@ -42,6 +43,7 @@ export const PROPERTY_CATEGORIES = [
     description:
       'Opportunities under farmer compensation schemes, subject to applicable transfer and authority regulations.',
     artClass: 'art-kisan',
+    image: '/categories/kisan-quota-plots.jpg',
     spanClass: '',
   },
   {
@@ -52,6 +54,7 @@ export const PROPERTY_CATEGORIES = [
     description:
       'Land options for building a home or exploring property investment opportunities.',
     artClass: 'art-residential',
+    image: '/categories/residential-plots.jpg',
     spanClass: '',
   },
   {
@@ -62,6 +65,7 @@ export const PROPERTY_CATEGORIES = [
     description:
       'Flats, apartments and residential projects across various budgets and locations.',
     artClass: 'art-apartment',
+    image: '/categories/residential-apartments.jpg',
     spanClass: '',
   },
   {
@@ -72,6 +76,7 @@ export const PROPERTY_CATEGORIES = [
     description:
       'Land opportunities for manufacturing, warehousing, logistics and business expansion.',
     artClass: 'art-industrial',
+    image: '/categories/industrial-plots.jpg',
     spanClass: '',
   },
   {
@@ -82,6 +87,7 @@ export const PROPERTY_CATEGORIES = [
     description:
       'Land opportunities for farming, ownership and suitable long-term investment purposes.',
     artClass: 'art-agri',
+    image: '/categories/agricultural-land.jpg',
     spanClass: '',
   },
   {
@@ -92,6 +98,7 @@ export const PROPERTY_CATEGORIES = [
     description:
       'Agricultural and farmhouse land opportunities around Garh Mukteshwar and Hapur.',
     artClass: 'art-farmhouse',
+    image: '/categories/farmhouse-land.jpg',
     spanClass: '',
   },
   {
@@ -102,6 +109,7 @@ export const PROPERTY_CATEGORIES = [
     description:
       'Authority-allotted institutional land and buildings for schools, hostels, vocational institutes and coaching centres.',
     artClass: 'art-institutional',
+    image: '/categories/institutional-plots.jpg',
     spanClass: '',
   },
 ];

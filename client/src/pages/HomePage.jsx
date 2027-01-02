@@ -244,16 +244,31 @@ export function HomePage() {
                     aria-label={`View ${category.title} listings`}
                   >
                     <div className="property-art">
-                      <motion.div
-                        className={`property-art-zoom ${category.artClass}`}
-                        variants={{
-                          rest: { scale: 1 },
-                          hover: { scale: 1.05 },
-                        }}
-                        transition={{ duration: 0.45, ease: REVEAL_EASE }}
-                      >
-                        <span className="art-shape" />
-                      </motion.div>
+                      {category.image ? (
+                        <motion.img
+                          src={category.image}
+                          alt={category.title}
+                          className="property-art-img"
+                          loading="lazy"
+                          variants={{
+                            rest: { scale: 1 },
+                            hover: { scale: 1.05 },
+                          }}
+                          transition={{ duration: 0.45, ease: REVEAL_EASE }}
+                        />
+                      ) : (
+                        <motion.div
+                          className={`property-art-zoom ${category.artClass}`}
+                          variants={{
+                            rest: { scale: 1 },
+                            hover: { scale: 1.05 },
+                          }}
+                          transition={{ duration: 0.45, ease: REVEAL_EASE }}
+                        >
+                          <span className="art-shape" />
+                        </motion.div>
+                      )}
+                      <span className="property-art-overlay" aria-hidden="true" />
                       <span className="art-label">{category.label}</span>
                       {category.id === 'authority-plots' ? (
                         <span className="art-click-hint">
