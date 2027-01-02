@@ -5,7 +5,6 @@ export const ENQUIRY_STATUSES = ['New', 'Contacted', 'Qualified', 'Closed'];
 
 export const ENQUIRY_CATEGORIES = [
   ...PROPERTY_CATEGORIES,
-  'Construction & Interiors',
   'Property Selling Assistance',
   'Investment Consultancy',
 ];

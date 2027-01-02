@@ -9,6 +9,7 @@ export const PROPERTY_CATEGORIES = [
   'Institutional Plots',
   'Agricultural Land',
   'Farmhouse Land',
+  'Construction & Interiors',
 ];
 
 export const PROPERTY_LOCATIONS = [

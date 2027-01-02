@@ -104,7 +104,9 @@ export function CategoryPage() {
         <motion.div
           className="inner-hero-bg"
           aria-hidden="true"
-          style={{ backgroundImage: `url("${HERO_MEDIA.projectsImage}")` }}
+          style={{
+            backgroundImage: `url("${category.image || HERO_MEDIA.projectsImage}")`,
+          }}
           animate={{ scale: heroHovered ? 1.035 : 1 }}
           transition={{ duration: 0.9, ease: REVEAL_EASE }}
         />

@@ -1,0 +1,65 @@
+[
+  {
+    "slug": "authority-plots",
+    "label": "LAND",
+    "title": "Authority Plots",
+    "description": "Residential and other authority-allotted plots in Noida, Greater Noida and Yamuna Expressway.",
+    "image": "/categories/authority-plots.jpg"
+  },
+  {
+    "slug": "kisan-quota-plots",
+    "label": "LAND",
+    "title": "Kisan Quota Plots",
+    "description": "Opportunities under farmer compensation schemes, subject to applicable transfer and authority regulations.",
+    "image": "/categories/kisan-quota-plots.jpg"
+  },
+  {
+    "slug": "residential-plots",
+    "label": "LAND",
+    "title": "Residential Plots",
+    "description": "Land options for building a home or exploring property investment opportunities.",
+    "image": "/categories/residential-plots.jpg"
+  },
+  {
+    "slug": "residential-apartments",
+    "label": "HOMES",
+    "title": "Residential Apartments",
+    "description": "Flats, apartments and residential projects across various budgets and locations.",
+    "image": "/categories/residential-apartments.jpg"
+  },
+  {
+    "slug": "industrial-plots",
+    "label": "BUSINESS",
+    "title": "Industrial Plots",
+    "description": "Land opportunities for manufacturing, warehousing, logistics and business expansion.",
+    "image": "/categories/industrial-plots.jpg"
+  },
+  {
+    "slug": "agricultural-land",
+    "label": "LAND",
+    "title": "Agricultural Land",
+    "description": "Land opportunities for farming, ownership and suitable long-term investment purposes.",
+    "image": "/categories/agricultural-land.jpg"
+  },
+  {
+    "slug": "farmhouse-land",
+    "label": "LIFESTYLE LAND",
+    "title": "Farmhouse Land",
+    "description": "Agricultural and farmhouse land opportunities around Garh Mukteshwar and Hapur.",
+    "image": "/categories/farmhouse-land.jpg"
+  },
+  {
+    "slug": "institutional-plots",
+    "label": "INSTITUTIONAL",
+    "title": "Institutional Plots",
+    "description": "Authority-allotted institutional land and buildings for schools, hostels, vocational institutes and coaching centres.",
+    "image": "/categories/institutional-plots.jpg"
+  },
+  {
+    "slug": "construction-interiors",
+    "label": "SERVICES",
+    "title": "Construction & Interiors",
+    "description": "End-to-end residential and commercial construction, turnkey interiors, renovation, and architectural execution.",
+    "image": "/categories/construction-interiors.jpg"
+  }
+]
